@@ -4,6 +4,9 @@ import "./globals.css";
 import { cn } from "@/lib/utils";
 import LightRays from "@/components/LightRays";
 import Navbar from "@/components/Navbar";
+import { posthogLogger } from "@/instrumentation";
+import { SeverityNumber } from "@opentelemetry/api-logs";
+import { after } from "next/server";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -23,6 +26,13 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  after(() => {
+    posthogLogger?.emit({
+      body: "Application shell rendered",
+      severityNumber: SeverityNumber.INFO,
+    });
+  });
+
   return (
     <html
       lang="en"

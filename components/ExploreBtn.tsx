@@ -1,13 +1,19 @@
 "use client";
 
 import Image from "next/image";
+import posthog from "posthog-js";
 
 const ExploreBtn = () => {
+  const handleExploreClick = () => {
+    posthog.capture("event_exploration_started");
+    console.log("CLICK");
+  };
+
   return (
     <button
       type="button"
       id="explore-btn"
-      onClick={() => console.log("CLICK")}
+      onClick={handleExploreClick}
       className="mt-7 mx-auto"
     >
       <a href="#events">
