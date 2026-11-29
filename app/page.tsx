@@ -1,9 +1,22 @@
 import EventCard from "@/components/EventCard";
 import ExploreBtn from "@/components/ExploreBtn";
 import { events } from "@/lib/constants";
+import { posthogLogger } from "@/instrumentation";
+import { SeverityNumber } from "@opentelemetry/api-logs";
+import { after } from "next/server";
 import React from "react";
 
 const page = () => {
+  after(() => {
+    posthogLogger?.emit({
+      body: "Featured event catalogue rendered",
+      severityNumber: SeverityNumber.INFO,
+      attributes: {
+        featured_event_count: events.length,
+      },
+    });
+  });
+
   return (
     <section>
       <h1 className="text-center">
