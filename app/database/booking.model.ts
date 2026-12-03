@@ -51,18 +51,16 @@ BookingSchema.pre("save", async function (next) {
           `Event with ID ${booking.eventId} does not exist`,
         );
         error.name = "ValidationError";
-        return next(error);
+        return error;
       }
     } catch {
       const validationError = new Error(
         "Invalid events ID format or database error",
       );
       validationError.name = "ValidationError";
-      return next(validationError);
+      return validationError;
     }
   }
-
-  next();
 });
 
 // Create index on eventId for faster queries
