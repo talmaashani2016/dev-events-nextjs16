@@ -1,22 +1,14 @@
 import EventCard from "@/components/EventCard";
 import ExploreBtn from "@/components/ExploreBtn";
-import { events } from "@/lib/constants";
-import { posthogLogger } from "@/instrumentation";
-import { SeverityNumber } from "@opentelemetry/api-logs";
-import { after } from "next/server";
-import React from "react";
+import { IEvent } from "./database/event.model";
+import { cacheLife } from "next/cache";
 
-const page = () => {
-  after(() => {
-    posthogLogger?.emit({
-      body: "Featured event catalogue rendered",
-      severityNumber: SeverityNumber.INFO,
-      attributes: {
-        featured_event_count: events.length,
-      },
-    });
-  });
-
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
+const page = async () => {
+  "use cache";
+  cacheLife("hours");
+  const resposne = await fetch(`${BASE_URL}/api/events`);
+  const { events } = await resposne.json();
   return (
     <section>
       <h1 className="text-center">
@@ -29,7 +21,7 @@ const page = () => {
       <div className="mt-20 space-y-7">
         <h3> Featured Events</h3>
         <ul className="events list-none">
-          {events.map((event) => (
+          {events.map((event: IEvent) => (
             <li key={event.title}>
               <EventCard {...event} />
             </li>
